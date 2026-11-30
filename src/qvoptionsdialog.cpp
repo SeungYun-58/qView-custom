@@ -18,6 +18,8 @@ QVOptionsDialog::QVOptionsDialog(QWidget *parent) : QDialog(parent), ui(new Ui::
     QString ctrlString = QKeySequence(Qt::ControlModifier).toString().remove('+');
     ui->ctrlDragCheckbox->setText(ui->ctrlDragCheckbox->text().arg(ctrlString));
     ui->ctrlDragCheckbox->setToolTip(ui->ctrlDragCheckbox->toolTip().arg(ctrlString));
+    // Plain drag now always moves the window (Ctrl + drag pans), so this option no longer applies
+    ui->ctrlDragCheckbox->hide();
 
     languageRestartMessageShown = false;
 

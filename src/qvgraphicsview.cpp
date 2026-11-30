@@ -163,16 +163,21 @@ void QVGraphicsView::mousePressEvent(QMouseEvent *event)
         mousePressPosition = event->pos();
     };
 
-    // Check for Ctrl/Cmd drag
+    // Only used for the macOS titlebar region drag below
+    Q_UNUSED(startWindowMove)
+    Q_UNUSED(startFallbackWindowMove)
+
+    // A plain drag moves the window; Ctrl/Cmd + drag pans the image instead.
+    // The move only starts once the cursor actually travels (see mouseMoveEvent),
+    // so clicks and double clicks keep working.
     if (event->button() == Qt::LeftButton &&
-        event->modifiers().testFlag(Qt::ControlModifier) &&
-        qvApp->getSettingsManager().getBool(SettingsManager::Setting::CtrlDragWindow)) {
+        !event->modifiers().testFlag(Qt::ControlModifier)) {
         const auto windowState = window()->windowState();
         if (!windowState.testFlag(Qt::WindowFullScreen)
             && !windowState.testFlag(Qt::WindowMaximized)) {
-            if (!startWindowMove()) {
-                startFallbackWindowMove();
-            }
+            windowDragPending = true;
+            mousePressPosition = event->pos();
+            event->accept();
             return;
         }
     }
@@ -200,15 +205,30 @@ void QVGraphicsView::mousePressEvent(QMouseEvent *event)
 
 void QVGraphicsView::mouseMoveEvent(QMouseEvent *event)
 {
-    if (mousePressButton == Qt::LeftButton) {
-        if (mousePressModifiers.testFlag(Qt::ControlModifier)
-            && !event->modifiers().testFlag(Qt::ControlModifier)) {
-            mousePressButton = Qt::NoButton;
-            mousePressModifiers = Qt::NoModifier;
-            QGraphicsView::mouseMoveEvent(event);
-            return;
-        }
+    if (windowDragPending) {
+        if (!event->buttons().testFlag(Qt::LeftButton)) {
+            windowDragPending = false;
+        } else {
+            if ((event->pos() - mousePressPosition).manhattanLength() < QApplication::startDragDistance())
+                return;
 
+            windowDragPending = false;
+            bool systemMoveStarted = false;
+#ifdef COCOA_LOADED
+            systemMoveStarted = QVCocoaFunctions::startSystemMove(window());
+#elif QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+            systemMoveStarted = window()->windowHandle()->startSystemMove();
+#endif
+            if (systemMoveStarted)
+                return;
+
+            // Fall back to moving the window manually
+            mousePressButton = Qt::LeftButton;
+            mousePressModifiers = Qt::NoModifier;
+        }
+    }
+
+    if (mousePressButton == Qt::LeftButton) {
         const QPoint delta = event->pos() - mousePressPosition;
         window()->move(window()->pos() + delta);
         return;
@@ -219,6 +239,7 @@ void QVGraphicsView::mouseMoveEvent(QMouseEvent *event)
 
 void QVGraphicsView::mouseReleaseEvent(QMouseEvent *event)
 {
+    windowDragPending = false;
     mousePressButton = Qt::NoButton;
     mousePressModifiers = Qt::NoModifier;
     QGraphicsView::mouseReleaseEvent(event);

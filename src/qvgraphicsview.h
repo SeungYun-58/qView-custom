@@ -149,5 +149,6 @@ private:
     Qt::MouseButton mousePressButton;
     Qt::KeyboardModifiers mousePressModifiers;
     QPoint mousePressPosition;
+    bool windowDragPending {false};
 };
 #endif // QVGRAPHICSVIEW_H
