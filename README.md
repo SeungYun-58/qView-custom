@@ -1,5 +1,7 @@
 # qView-custom
 
+한국어 | [English](README.en.md)
+
 오픈 소스 이미지 뷰어 [qView](https://github.com/jurplel/qView)를 더 편하게 쓸 수 있도록 수정한 버전입니다.
 
 ## 다운로드
