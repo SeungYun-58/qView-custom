@@ -1,28 +1,68 @@
-<h1 align=center>qView</h1>
+# qView-custom
 
-<p align=center>qView 오픈 소스를 사용하여 사용자가 더욱 편해지도록 최적화하였습니다.</p>
+오픈 소스 이미지 뷰어 [qView](https://github.com/jurplel/qView)를 더 편하게 쓸 수 있도록 수정한 버전입니다.
 
-<h3 align=center>
-    <a href="https://interversehq.com/qview/">Visit the website</a>
-</h3>
+## 다운로드
 
-<h4 align=center>
-    <a href="https://interversehq.com/qview/download">Downloads</a> |
-    <a href="https://interversehq.com/qview/changelog">Changelog</a> | <a href="https://interversehq.com/discord">Discord</a>
-</h4>
+- [Windows용 실행 파일 받기 (Google Drive)](https://drive.google.com/file/d/1PS0BXmI-iNdj3i6JNI6JhGZuGB0qGBfe/view?usp=sharing)
 
-<p align=center>
-    <a href="https://interversehq.com/qview/download">
-        <img alt="Downloads shield" src="https://img.shields.io/github/downloads/jurplel/qview/total?color=blue&style=flat-square">
-    </a>
-    <a href="https://aur.archlinux.org/packages/qview/">
-        <img alt="AUR shield" src="https://img.shields.io/aur/version/qview?style=flat-square">
-    </a>
-    <a href="https://formulae.brew.sh/cask/qview">
-        <img alt="Homebrew cask shield" src="https://img.shields.io/homebrew/cask/v/qview?style=flat-square">
-    </a>
-</p>
+## 출처 및 라이선스
 
-<p align=center>
-    <img alt="Screenshot" src="https://interversehq.com/qview/assets/img/screenshot3.png">
-</p>
+- 원본 프로젝트: [jurplel/qView](https://github.com/jurplel/qView) (공식 사이트: <https://interversehq.com/qview/>)
+- 이 저장소는 qView 7.0 소스를 기반으로 수정한 비공식 버전이며, 원작자와는 관련이 없습니다.
+- 원본과 동일하게 [GPLv3](LICENSE)로 배포됩니다.
+
+## 원본과 다른 점
+
+- 창 안의 이미지를 마우스로 잡고 끌면 창이 이동합니다. (2026-11-30)
+  - 이미지 자체를 움직이려면 `Ctrl` + 드래그를 사용합니다.
+
+## 실행 파일 만드는 방법 (Windows)
+
+아래 명령은 PowerShell 기준이며, Qt 6.8.3 + MinGW 13.1.0 조합으로 확인했습니다.
+
+### 1. 준비물
+
+- [CMake](https://cmake.org/download/) 3.16 이상
+- Python 3 (Qt 설치 도구인 `aqtinstall` 실행용)
+- Qt 6, MinGW, Ninja — 아래 명령으로 `C:\Qt`에 설치합니다.
+
+```powershell
+pip install aqtinstall
+aqt install-qt windows desktop 6.8.3 win64_mingw -O C:\Qt
+aqt install-tool windows desktop tools_mingw1310 -O C:\Qt
+aqt install-tool windows desktop tools_ninja -O C:\Qt
+```
+
+Qt 공식 온라인 설치 프로그램으로 같은 구성 요소를 설치해도 됩니다.
+
+### 2. 빌드
+
+저장소 폴더에서 실행합니다. `PATH` 설정은 현재 PowerShell 창에만 적용됩니다.
+
+```powershell
+$env:PATH = "C:\Qt\6.8.3\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;$env:PATH"
+
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\mingw_64
+cmake --build build --parallel
+```
+
+빌드가 끝나면 `build\qView.exe`가 만들어집니다. 이 파일은 Qt DLL이 없으면 실행되지 않으므로 다음 단계가 필요합니다.
+
+### 3. 배포용 폴더 만들기
+
+`windeployqt`가 실행에 필요한 Qt DLL, 플러그인, MinGW 런타임을 실행 파일 옆에 모아 줍니다.
+
+```powershell
+New-Item -ItemType Directory -Force bin\qView
+Copy-Item build\qView.exe bin\qView\
+windeployqt --release --compiler-runtime bin\qView\qView.exe
+```
+
+이제 `bin\qView` 폴더를 통째로 다른 PC에 복사하면 Qt 설치 없이 `qView.exe`를 실행할 수 있습니다.
+
+### 4. 압축 (선택)
+
+```powershell
+Compress-Archive -Path bin\qView -DestinationPath qView-custom-win64.zip
+```
