@@ -1,6 +1,6 @@
 <h1 align=center>qView</h1>
 
-<p align=center>qView is an image viewer designed with minimalism and usability in mind.</p>
+<p align=center>qView 오픈 소스를 사용하여 사용자가 더욱 편해지도록 최적화하였습니다.</p>
 
 <h3 align=center>
     <a href="https://interversehq.com/qview/">Visit the website</a>
